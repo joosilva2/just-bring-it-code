@@ -60,7 +60,15 @@ serve(async (req) => {
         const body = await req.json();
         const { active_gateway, blackcat_api_key, paradise_api_key, duttyfy_api_url, buckpay_api_key, buckpay_user_agent, ironpay_api_key, redirect_url } = body;
         const updates: Record<string, any> = { updated_by: userId };
-        if (active_gateway) updates.active_gateway = active_gateway;
+        if (active_gateway) {
+          const allowedGateways = ['blackcat', 'paradise', 'duttyfy', 'buckpay', 'ironpay', 'nexuspag'];
+          if (!allowedGateways.includes(active_gateway)) {
+            return new Response(JSON.stringify({ error: 'Gateway inválida' }), {
+              status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            });
+          }
+          updates.active_gateway = active_gateway;
+        }
         if (blackcat_api_key !== undefined) updates.blackcat_api_key = blackcat_api_key;
         if (paradise_api_key !== undefined) updates.paradise_api_key = paradise_api_key;
         if (duttyfy_api_url !== undefined) updates.duttyfy_api_url = duttyfy_api_url;
@@ -392,6 +400,7 @@ serve(async (req) => {
         has_buckpay_key: !!gatewayConfig?.buckpay_api_key,
         has_buckpay_ua: !!gatewayConfig?.buckpay_user_agent,
         has_ironpay_key: !!gatewayConfig?.ironpay_api_key,
+        has_nexuspag_key: !!(Deno.env.get('LOVABLE_API_KEY') && Deno.env.get('UDC_NEXUSPAG_API_KEY')),
       },
     }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

@@ -1,5 +1,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import {
+  fetchNexusPagPayment,
+  matchesNexusPagOrder,
+  normalizeNexusPagStatus,
+} from "../_shared/nexuspag.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -484,6 +489,30 @@ serve(async (req) => {
             },
           );
         }
+      }
+    }
+
+    // NexusPag: always validate the provider transaction, reference and amount.
+    if (order.gateway === "nexuspag" && order.gateway_transaction_id) {
+      const payment = await fetchNexusPagPayment(order.gateway_transaction_id);
+      if (!matchesNexusPagOrder(payment, order)) {
+        throw new Error("A transação NexusPag não corresponde ao pedido");
+      }
+
+      if (normalizeNexusPagStatus(payment.status) === "paid") {
+        const paidAt = payment.paid_at || new Date().toISOString();
+        await supabaseAdmin
+          .from("orders")
+          .update({ status: "paid", paid_at: paidAt })
+          .eq("id", order.id)
+          .neq("status", "paid");
+
+        const trackedOrder = { ...order, status: "paid", paid_at: paidAt };
+        await ensurePaidTracking(supabaseAdmin, trackedOrder);
+        return new Response(
+          JSON.stringify({ status: "paid", amount: order.amount }),
+          { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
       }
     }
 

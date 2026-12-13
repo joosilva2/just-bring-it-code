@@ -1,5 +1,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import {
+  createNexusPagPayment,
+  hasNexusPagCredentials,
+  toNexusPagCheckoutResponse,
+} from "../_shared/nexuspag.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -384,6 +389,8 @@ serve(async (req) => {
         gatewayConfig?.ironpay_api_key ||
         Deno.env.get("IRONPAY_API_KEY") ||
         null;
+    } else if (activeGateway === "nexuspag" && !hasNexusPagCredentials()) {
+      throw new Error("NexusPag não está conectada ao projeto");
     }
 
     if (activeGateway === "buckpay" && !apiKey) {
@@ -396,6 +403,7 @@ serve(async (req) => {
       activeGateway !== "duttyfy" &&
       activeGateway !== "buckpay" &&
       activeGateway !== "ironpay" &&
+      activeGateway !== "nexuspag" &&
       !apiKey
     ) {
       throw new Error(`API key not configured for gateway: ${activeGateway}`);
@@ -461,6 +469,7 @@ serve(async (req) => {
 
     const postbackUrl = `${SUPABASE_URL}/functions/v1/payment-webhook`;
     const paradisePostbackUrl = `${SUPABASE_URL}/functions/v1/paradise-webhook`;
+    const nexusPagWebhookUrl = `${SUPABASE_URL}/functions/v1/nexuspag-webhook`;
     const externalRef = `ORDER-${Date.now()}`;
     let responseData: any;
     let usedGateway = activeGateway;
@@ -770,6 +779,21 @@ serve(async (req) => {
           `[FALLBACK] ✅ Paradise processou com sucesso em ${(fallbackResult.duration / 1000).toFixed(2)}s`,
         );
       }
+    } else if (activeGateway === "nexuspag") {
+      const payment = await createNexusPagPayment({
+        externalRef,
+        amount: finalAmount,
+        productId: contentId,
+        productTitle,
+        webhookUrl: nexusPagWebhookUrl,
+        customer: {
+          name: customer.name,
+          document: { number: customer.document.number },
+        },
+      });
+      responseData = toNexusPagCheckoutResponse(payment, externalRef);
+      usedGateway = "nexuspag";
+      console.log(`[NexusPag] Cobrança criada para ${externalRef}`);
     } else if (activeGateway === "ironpay") {
       const ironPaySaleData = {
         amount: finalAmount,

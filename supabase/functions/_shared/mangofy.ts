@@ -75,12 +75,19 @@ export function matchesMangofyOrder(payment: MangofyPayment, order: { external_r
 
 export async function requestMangofy(apiKey: string, storeCode: string, path: string, payload?: unknown): Promise<MangofyPayment> {
   if (!apiKey || !storeCode) throw new Error("Mangofy: chave API e Store Code não configurados");
-  const response = await fetch(`${MANGOFY_BASE_URL}${path}`, {
-    method: payload ? "POST" : "GET",
-    headers: { Authorization: apiKey, "Store-Code": storeCode, "Content-Type": "application/json", Accept: "application/json" },
-    ...(payload ? { body: JSON.stringify(payload) } : {}),
-    signal: AbortSignal.timeout(20000),
-  });
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20000);
+  let response: Response;
+  try {
+    response = await fetch(`${MANGOFY_BASE_URL}${path}`, {
+      method: payload ? "POST" : "GET",
+      headers: { Authorization: apiKey, "Store-Code": storeCode, "Content-Type": "application/json", Accept: "application/json" },
+      ...(payload ? { body: JSON.stringify(payload) } : {}),
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timeout);
+  }
   // Provider responses can echo credentials: never log or return raw error bodies.
   if (!response.ok) {
     const message = response.status === 401 || response.status === 403 ? "Verifique a chave API e o Store Code" :
