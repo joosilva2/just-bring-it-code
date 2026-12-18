@@ -21,6 +21,7 @@ export type Database = {
           question: string
           visitor_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -44,6 +45,7 @@ export type Database = {
           tiktok_ic_sent: boolean
           visitor_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_type: string
@@ -70,6 +72,7 @@ export type Database = {
           id: string
           visitor_id: string
         }
+        ComputedFields: never
         Insert: {
           click_type?: string
           color_chosen?: string | null
@@ -100,6 +103,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           active_gateway?: string
           blackcat_api_key?: string | null
@@ -137,6 +141,7 @@ export type Database = {
           label: string | null
           pixel_id: string
         }
+        ComputedFields: never
         Insert: {
           conversion_label?: string | null
           created_at?: string
@@ -200,6 +205,7 @@ export type Database = {
           utm_term: string | null
           utmify_paid_sent: boolean
         }
+        ComputedFields: never
         Insert: {
           ad_id?: string | null
           ad_name?: string | null
@@ -300,6 +306,7 @@ export type Database = {
           region: string | null
           visitor_id: string
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           created_at?: string
@@ -328,6 +335,7 @@ export type Database = {
           label: string | null
           tag_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -350,6 +358,7 @@ export type Database = {
           updated_at: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           id?: string
           updated_at?: string
@@ -373,6 +382,7 @@ export type Database = {
           track_paid: boolean
           track_pending: boolean
         }
+        ComputedFields: never
         Insert: {
           access_token_env?: string
           created_at?: string
@@ -405,6 +415,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -432,6 +443,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -454,6 +466,7 @@ export type Database = {
           track_paid: boolean | null
           track_pending: boolean | null
         }
+        ComputedFields: never
         Insert: {
           pixel_id?: string | null
           track_paid?: boolean | null
