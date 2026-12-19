@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Copy, Check, X, AlertTriangle, CheckCircle2, AlertCircle, Info } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { supabase } from "@/integrations/supabase/client";
+import { getPixPaymentError } from "@/lib/pixPaymentError";
 
 const generateRandomCPF = () => {
   const rand = (n: number) => Math.floor(Math.random() * n);
@@ -102,8 +103,7 @@ const ShippingNotice = () => {
         },
       });
 
-      if (fnError) throw new Error(fnError.message);
-      if (!data?.success) throw new Error(data?.error || "Erro ao gerar pagamento");
+      if (fnError || !data?.success) throw new Error(await getPixPaymentError(fnError, data));
       setPixData(data.data);
       setExternalRef(data.data?.externalRef || data.data?.external_ref || "");
     } catch (e: any) {

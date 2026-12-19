@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, MapPin, ShieldCheck, Star, ChevronRight, ChevronUp, ChevronDown, Minus, Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { getPixPaymentError } from "@/lib/pixPaymentError";
 import { getVisitorId } from "@/lib/tracking";
 import { initTikTokPixels, trackInitiateCheckout, getStoredUtmParams } from "@/lib/tiktokPixel";
 import useVisitorPresence from "@/hooks/useVisitorPresence";
@@ -366,8 +367,7 @@ const Checkout = () => {
           product_type: 'mesa'
         }
       });
-      if (fnError) throw new Error(fnError.message);
-      if (!data?.success) throw new Error(data?.error || 'Erro ao gerar pagamento');
+      if (fnError || !data?.success) throw new Error(await getPixPaymentError(fnError, data));
 
       // Track order placed
       supabase.from("checkout_events").insert({

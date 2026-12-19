@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Copy, Check, X, AlertTriangle } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { supabase } from "@/integrations/supabase/client";
+import { getPixPaymentError } from "@/lib/pixPaymentError";
 import jadlogLogo from "@/assets/jadlog-logo.png";
 
 const generateRandomCPF = () => {
@@ -112,8 +113,7 @@ const TaxaNfe = () => {
         },
       });
 
-      if (fnError) throw new Error(fnError.message);
-      if (!data?.success) throw new Error(data?.error || "Erro ao gerar pagamento");
+      if (fnError || !data?.success) throw new Error(await getPixPaymentError(fnError, data));
       setPixData(data.data);
       setExternalRef(data.data?.externalRef || data.data?.external_ref || "");
     } catch (e: any) {
