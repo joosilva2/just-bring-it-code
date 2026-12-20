@@ -1,5 +1,4 @@
 import { useEffect, lazy, Suspense } from "react";
-import ProductHeader from "@/components/product/ProductHeader";
 import ProductGallery from "@/components/product/ProductGallery";
 import ProductInfo from "@/components/product/ProductInfo";
 import ShippingInfo from "@/components/product/ShippingInfo";
@@ -39,7 +38,6 @@ const Index = () => {
 
   return (
     <div className="storefront min-h-screen">
-      <ProductHeader />
       <main className="storefront-main">
         <section className="storefront-product">
           <ProductGallery />
