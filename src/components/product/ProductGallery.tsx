@@ -77,7 +77,7 @@ const ProductGallery = () => {
   const translatePx = dragOffset;
 
   return (
-    <div className="relative bg-white z-10">
+    <div className="product-gallery relative bg-background z-10">
       {/* Main image carousel */}
       <div
         ref={containerRef}
@@ -114,33 +114,33 @@ const ProductGallery = () => {
         {/* Prev/Next arrows */}
         <button
           onClick={() => goTo(current - 1)}
-          className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/30 flex items-center justify-center z-10"
+          className="gallery-arrow absolute left-2 top-1/2 -translate-y-1/2 flex items-center justify-center z-10"
           aria-label="Imagem anterior"
         >
-          <ChevronLeft className="h-5 w-5 text-white" />
+          <ChevronLeft className="h-5 w-5" />
         </button>
         <button
           onClick={() => goTo(current + 1)}
-          className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/30 flex items-center justify-center z-10"
+          className="gallery-arrow absolute right-2 top-1/2 -translate-y-1/2 flex items-center justify-center z-10"
           aria-label="Próxima imagem"
         >
-          <ChevronRight className="h-5 w-5 text-white" />
+          <ChevronRight className="h-5 w-5" />
         </button>
         {/* Counter */}
-        <div className="absolute bottom-3 right-3 rounded-full bg-black/50 px-2 py-0.5 text-xs text-white">
+        <div className="gallery-counter absolute bottom-3 right-3 rounded-full px-1.5 py-0.5 text-xs">
           {current + 1}/{images.length}
         </div>
       </div>
 
       {/* Thumbnail strip */}
-      <div className="flex gap-2 px-4 py-2 overflow-x-auto">
+      <div className="gallery-thumbnails flex gap-2 px-4 py-2 overflow-x-auto">
         {images.map((img, i) => (
           <button
             key={i}
             onClick={() => setCurrent(i)}
-            className={`w-14 h-14 rounded border-2 overflow-hidden flex-shrink-0 ${
-              i === current ? "border-primary" : "border-transparent"
-            }`}
+            aria-label={`Ver imagem ${i + 1}`}
+            aria-pressed={i === current}
+            className="gallery-thumbnail rounded border overflow-hidden flex-shrink-0"
           >
             <img src={img} alt="" className="w-full h-full object-contain" loading="lazy" decoding="async" />
           </button>

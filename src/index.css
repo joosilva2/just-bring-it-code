@@ -98,6 +98,11 @@ All colors MUST be HSL.
   --ring: 142 72% 29%;
   --store-page: 60 5% 95%;
   --rating: 43 96% 56%;
+  --promotion: 26 87% 55%;
+  --promotion-foreground: 0 0% 100%;
+  --promotion-badge: 23 92% 30%;
+  --gallery-overlay: 0 0% 0%;
+  --gallery-selected: 0 85% 50%;
   background: hsl(var(--store-page));
   color: hsl(var(--foreground));
   font-family: 'Montserrat', sans-serif;
@@ -105,9 +110,40 @@ All colors MUST be HSL.
   letter-spacing: 0;
   padding-bottom: 64px;
 }
-.storefront-main { max-width: 1040px; margin: 0 auto; padding: 24px 32px 0; }
+.storefront-main { width: 100%; max-width: 1040px; margin: 0 auto; padding: 0; }
 .storefront-product { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); background: hsl(var(--background)); align-items: start; }
 .storefront-purchase { min-width: 0; }
+.storefront-product { font-family: Arial, sans-serif; font-weight: 400; }
+.product-gallery { min-width: 0; }
+.gallery-arrow { width: 26px; height: 26px; border-radius: 50%; background: hsl(var(--gallery-overlay) / .3); color: hsl(var(--promotion-foreground)); }
+.gallery-counter { background: hsl(var(--gallery-overlay) / .5); color: hsl(var(--promotion-foreground)); font-size: 10px; line-height: 12px; }
+.gallery-thumbnail { width: 44px; height: 44px; border-color: transparent; }
+.gallery-thumbnail[aria-pressed="true"] { border-color: hsl(var(--gallery-selected)); }
+.product-promotion { background: hsl(var(--promotion)); color: hsl(var(--promotion-foreground)); padding: 14px 16px 12px; }
+.product-promotion-labels { display: flex; gap: 18px; margin-bottom: 8px; }
+.product-promotion-labels > span { position: relative; padding-left: 18px; font-size: 12px; font-weight: 800; line-height: 13px; }
+.product-promotion-labels svg { position: absolute; left: 0; top: 0; width: 14px; height: 14px; fill: hsl(var(--rating)); color: hsl(var(--rating)); }
+.product-promotion-price { display: flex; align-items: baseline; gap: 8px; }
+.product-promotion-price strong { font-size: 30px; line-height: 32px; font-weight: 800; }
+.product-promotion-price del { font-size: 12px; opacity: .85; }
+.product-discount { border-radius: 4px; background: hsl(var(--promotion-badge)); padding: 3px 6px; font-size: 10px; font-weight: 700; }
+.product-installments { display: flex; align-items: center; gap: 6px; margin: 0 13px; padding: 8px 0; border-bottom: 1px solid hsl(var(--border)); font-size: 11px; }
+.product-installments svg { width: 13px; height: 13px; color: hsl(var(--muted-foreground)); }
+.product-installments strong { font-weight: 400; }
+.product-summary { padding: 10px 13px 9px; }
+.product-offer-tag { display: inline-flex; align-items: center; gap: 5px; border: 1px solid hsl(var(--primary) / .2); border-radius: 20px; padding: 5px 9px; color: hsl(var(--primary)); background: hsl(var(--accent)); font-size: 11px; font-weight: 600; }
+.product-offer-tag svg { width: 12px; height: 12px; }
+.product-title { margin: 9px 0 6px; font-size: 13px; font-weight: 400; line-height: 18px; color: hsl(var(--foreground)); }
+.product-rating { font-size: 11px; gap: 6px; }
+.product-recent-sales { margin-top: 9px; font-size: 10px; color: hsl(var(--promotion)); }
+.product-shipping { padding: 0 13px 10px; }
+.product-shipping > div { padding: 9px; gap: 9px; }
+.product-shipping > div > span { font-size: 12px; padding: 7px 9px; }
+.product-shipping .text-sm { font-size: 11px; }
+.product-shipping .text-xs { font-size: 10px; }
+.storefront-purchase > .px-4.py-4 { border-top: 6px solid hsl(var(--muted)); padding: 14px 13px; }
+.storefront-purchase > .px-4.py-4 .text-base { font-size: 13px; }
+.storefront-purchase > .px-4.py-4 .text-sm { font-size: 12px; }
 .storefront-details { max-width: 740px; margin: 32px auto 0; }
 .storefront-details > div { border-radius: 0; }
 .storefront header { max-width: 1040px; margin: auto; min-height: 32px; background: hsl(var(--background)); }
@@ -117,7 +153,7 @@ All colors MUST be HSL.
 .review-photo-dialog > button { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
 .storefront-details img { border-radius: 0; }
 @media (max-width: 767px) {
-  .storefront-main { padding: 0; max-width: 480px; }
+  .storefront-main { padding: 0; max-width: none; }
   .storefront-product { grid-template-columns: minmax(0, 1fr); }
   .storefront-details { margin-top: 16px; }
   .storefront header { max-width: 480px; }
@@ -135,7 +171,9 @@ All colors MUST be HSL.
     html, body, #root {
     @apply bg-background text-foreground;
     margin: 0;
-    min-height: 100%;
+    padding: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
     width: 100%;
     overflow-x: hidden;
     max-width: 100vw;

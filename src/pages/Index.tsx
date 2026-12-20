@@ -44,10 +44,10 @@ const Index = () => {
           <div className="storefront-purchase">
             <ProductInfo />
             <ShippingInfo />
+            <TrustBadges />
             <SizeSelector />
             <QuantitySelector />
             <BuyButton inline />
-            <TrustBadges />
           </div>
         </section>
         <div className="storefront-details"><BelowFold /></div>
