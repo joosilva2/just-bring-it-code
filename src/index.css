@@ -119,14 +119,18 @@ All colors MUST be HSL.
 .gallery-counter { background: hsl(var(--gallery-overlay) / .5); color: hsl(var(--promotion-foreground)); font-size: 10px; line-height: 12px; }
 .gallery-thumbnail { width: 44px; height: 44px; border-color: transparent; }
 .gallery-thumbnail[aria-pressed="true"] { border-color: hsl(var(--gallery-selected)); }
-.product-promotion { background: hsl(var(--promotion)); color: hsl(var(--promotion-foreground)); padding: 14px 16px 12px; }
-.product-promotion-labels { display: flex; gap: 18px; margin-bottom: 8px; }
-.product-promotion-labels > span { position: relative; padding-left: 18px; font-size: 12px; font-weight: 800; line-height: 13px; }
-.product-promotion-labels svg { position: absolute; left: 0; top: 0; width: 14px; height: 14px; fill: hsl(var(--rating)); color: hsl(var(--rating)); }
-.product-promotion-price { display: flex; align-items: baseline; gap: 8px; }
-.product-promotion-price strong { font-size: 30px; line-height: 32px; font-weight: 800; }
-.product-promotion-price del { font-size: 12px; opacity: .85; }
-.product-discount { border-radius: 4px; background: hsl(var(--promotion-badge)); padding: 3px 6px; font-size: 10px; font-weight: 700; }
+.product-promotion { display: grid; grid-template-columns: minmax(0, 1fr) 104px; align-items: center; gap: 12px; background: hsl(var(--promotion)); color: hsl(var(--promotion-foreground)); padding: 18px 12px; }
+.product-promotion-offer { min-width: 0; }
+.product-promotion-labels { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+.product-promotion-labels > span { position: relative; padding-left: 19px; font-size: 15px; font-weight: 800; line-height: 17px; }
+.product-promotion-labels svg { position: absolute; left: 0; top: 0; width: 17px; height: 17px; fill: hsl(var(--rating)); color: hsl(var(--rating)); }
+.product-promotion-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.product-promotion-price strong { font-size: 36px; line-height: 40px; font-weight: 800; white-space: nowrap; }
+.product-promotion-price del { font-size: 14px; opacity: .85; white-space: nowrap; }
+.product-discount { border-radius: 4px; background: hsl(var(--promotion-badge)); padding: 3px 6px; font-size: 12px; font-weight: 700; }
+.product-promotion-deadline { display: flex; flex-direction: column; gap: 8px; text-align: center; border-left: 1px solid hsl(var(--promotion-foreground) / .4); padding-left: 10px; }
+.product-promotion-deadline span { font-size: 14px; font-weight: 700; line-height: 18px; }
+.product-promotion-deadline strong { font-size: 20px; font-weight: 800; line-height: 24px; white-space: nowrap; }
 .product-installments { display: flex; align-items: center; gap: 6px; margin: 0 13px; padding: 8px 0; border-bottom: 1px solid hsl(var(--border)); font-size: 11px; }
 .product-installments svg { width: 13px; height: 13px; color: hsl(var(--muted-foreground)); }
 .product-installments strong { font-weight: 400; }

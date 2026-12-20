@@ -3,6 +3,7 @@ import { Star, CreditCard, Tag, Zap } from "lucide-react";
 const ProductInfo = () => (
   <div className="product-information bg-background">
     <div className="product-promotion">
+      <div className="product-promotion-offer">
       <div className="product-promotion-labels">
         <span><Zap aria-hidden="true" />PAGUE 1 <br />LEVE 2</span>
         <span><Zap aria-hidden="true" />PROMOÇÃO <br />RELÂMPAGO</span>
@@ -11,6 +12,11 @@ const ProductInfo = () => (
         <strong>R$ 64,20</strong>
         <del>R$ 149,90</del>
         <span className="product-discount">-55%</span>
+      </div>
+      </div>
+      <div className="product-promotion-deadline">
+        <span>PROMOÇÃO VÁLIDA ATÉ:</span>
+        <strong>DIA 15/01</strong>
       </div>
     </div>
     <div className="product-installments">
