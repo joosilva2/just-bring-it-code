@@ -106,25 +106,26 @@ All colors MUST be HSL.
   background: hsl(var(--store-page));
   color: hsl(var(--foreground));
   font-family: 'Montserrat', sans-serif;
-  font-weight: 300;
+  font-weight: 400;
   letter-spacing: 0;
   padding-bottom: 64px;
 }
 .storefront-main { width: 100%; max-width: 1040px; margin: 0 auto; padding: 0; }
 .storefront-product { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); background: hsl(var(--background)); align-items: start; }
 .storefront-purchase { min-width: 0; }
-.storefront-product { font-family: Arial, sans-serif; font-weight: 400; }
+.storefront-product { font-family: inherit; font-weight: 400; }
 .product-gallery { min-width: 0; }
 .gallery-arrow { width: 26px; height: 26px; border-radius: 50%; background: hsl(var(--gallery-overlay) / .3); color: hsl(var(--promotion-foreground)); }
 .gallery-counter { background: hsl(var(--gallery-overlay) / .5); color: hsl(var(--promotion-foreground)); font-size: 10px; line-height: 12px; }
 .gallery-thumbnail { width: 44px; height: 44px; border-color: transparent; }
 .gallery-thumbnail[aria-pressed="true"] { border-color: hsl(var(--gallery-selected)); }
-.product-promotion { background: hsl(var(--promotion)); color: hsl(var(--promotion-foreground)); padding: 14px 16px 12px; }
-.product-promotion-labels { display: flex; gap: 18px; margin-bottom: 8px; }
-.product-promotion-labels > span { position: relative; padding-left: 18px; font-size: 12px; font-weight: 800; line-height: 13px; }
-.product-promotion-labels svg { position: absolute; left: 0; top: 0; width: 14px; height: 14px; fill: hsl(var(--rating)); color: hsl(var(--rating)); }
+.product-promotion { background: hsl(var(--promotion)); color: hsl(var(--promotion-foreground)); padding: 14px 16px; }
+.product-promotion-labels { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+.product-promotion-labels > span { display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 700; line-height: 21px; letter-spacing: -.3px; }
+.product-promotion-labels p { margin: 0; font-size: 11px; font-weight: 500; line-height: 16px; }
+.product-promotion-labels svg { flex-shrink: 0; width: 17px; height: 17px; fill: currentColor; color: inherit; }
 .product-promotion-price { display: flex; align-items: baseline; gap: 8px; }
-.product-promotion-price strong { font-size: 30px; line-height: 32px; font-weight: 800; }
+.product-promotion-price strong { font-size: 30px; line-height: 36px; font-weight: 800; letter-spacing: -1px; font-variant-numeric: lining-nums tabular-nums; }
 .product-promotion-price del { font-size: 12px; opacity: .85; }
 .product-discount { border-radius: 4px; background: hsl(var(--promotion-badge)); padding: 3px 6px; font-size: 10px; font-weight: 700; }
 .product-installments { display: flex; align-items: center; gap: 6px; margin: 0 13px; padding: 8px 0; border-bottom: 1px solid hsl(var(--border)); font-size: 11px; }
@@ -133,7 +134,7 @@ All colors MUST be HSL.
 .product-summary { padding: 10px 13px 9px; }
 .product-offer-tag { display: inline-flex; align-items: center; gap: 5px; border: 1px solid hsl(var(--primary) / .2); border-radius: 20px; padding: 5px 9px; color: hsl(var(--primary)); background: hsl(var(--accent)); font-size: 11px; font-weight: 600; }
 .product-offer-tag svg { width: 12px; height: 12px; }
-.product-title { margin: 9px 0 6px; font-size: 13px; font-weight: 400; line-height: 18px; color: hsl(var(--foreground)); }
+.product-title { margin: 9px 0 6px; font-size: 13px; font-weight: 500; line-height: 20px; color: hsl(var(--foreground)); }
 .product-rating { font-size: 11px; gap: 6px; }
 .product-recent-sales { margin-top: 9px; font-size: 10px; color: hsl(var(--promotion)); }
 .product-shipping { padding: 0 13px 10px; }

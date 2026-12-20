@@ -4,8 +4,8 @@ const ProductInfo = () => (
   <div className="product-information bg-background">
     <div className="product-promotion">
       <div className="product-promotion-labels">
-        <span><Zap aria-hidden="true" />PAGUE 1 <br />LEVE 2</span>
-        <span><Zap aria-hidden="true" />PROMOÇÃO <br />RELÂMPAGO</span>
+        <span><Zap aria-hidden="true" />Pague 1, leve 2</span>
+        <p>Dois armários pelo preço de um</p>
       </div>
       <div className="product-promotion-price">
         <strong>R$ 64,20</strong>
