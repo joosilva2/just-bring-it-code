@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, MapPin, ShieldCheck, Star, ChevronRight, ChevronUp, ChevronDown, Minus, Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getPixPaymentError } from "@/lib/pixPaymentError";
+import { getShippingCost, SHIPPING_OPTIONS, type ShippingOption } from "@/lib/shipping";
 import { getVisitorId } from "@/lib/tracking";
 import { initTikTokPixels, trackInitiateCheckout, getStoredUtmParams } from "@/lib/tiktokPixel";
 import useVisitorPresence from "@/hooks/useVisitorPresence";
@@ -23,7 +24,6 @@ interface CheckoutState {
 }
 const UNIT_PRICE = 12470;
 const ORIGINAL_UNIT = 14990;
-const EXPRESS_SHIPPING = 853;
 const formatCPF = (v: string) => {
   const n = v.replace(/\D/g, '').slice(0, 11);
   if (n.length <= 3) return n;
@@ -132,7 +132,7 @@ const Checkout = () => {
 
   // Quantity & Shipping & Coupon
   const [qty, setQty] = useState(1);
-  const [shippingOption, setShippingOption] = useState<"standard" | "express">("standard");
+  const [shippingOption, setShippingOption] = useState<ShippingOption>("standard");
   const [couponCode, setCouponCode] = useState("");
   const [couponApplied, setCouponApplied] = useState(false);
   const [couponError, setCouponError] = useState("");
@@ -149,7 +149,7 @@ const Checkout = () => {
 
   const VALID_COUPONS: Record<string, number> = { "VOLTA25": 0.25 };
   const activeCouponDiscount = couponApplied && VALID_COUPONS[couponCode.toUpperCase()] ? VALID_COUPONS[couponCode.toUpperCase()] : 0;
-  const shippingCost = shippingOption === "express" ? EXPRESS_SHIPPING : 0;
+  const shippingCost = getShippingCost(shippingOption);
   const subtotal = UNIT_PRICE * qty;
   const originalTotal = ORIGINAL_UNIT * qty;
   const discount = originalTotal - subtotal;
@@ -514,32 +514,32 @@ const Checkout = () => {
       <div className="bg-white px-4 py-4 border-b border-gray-100">
         <h3 className="text-sm font-bold text-gray-800 mb-3">Opções de envio</h3>
         
-        {/* Standard - Free */}
+        {/* Loggi standard - Free */}
         <button onClick={() => setShippingOption("standard")} className={`w-full flex items-center justify-between py-3 px-3 rounded-lg mb-2 border transition-colors ${shippingOption === "standard" ? "border-primary bg-primary/5" : "border-gray-200"}`}>
           <div className="flex items-center gap-3">
             <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${shippingOption === "standard" ? "border-primary" : "border-gray-300"}`}>
               {shippingOption === "standard" && <div className="w-2 h-2 rounded-full bg-primary" />}
             </div>
             <div className="text-left">
-              <p className="text-sm text-gray-800 font-medium">Envio Padrão</p>
+              <p className="text-sm text-gray-800 font-medium">{SHIPPING_OPTIONS.standard.label}</p>
               <p className="text-xs text-gray-500">3 a 7 dias úteis</p>
             </div>
           </div>
           <span className="text-sm font-bold text-emerald-600">Grátis</span>
         </button>
 
-        {/* Express */}
+        {/* Correios SEDEX */}
         <button onClick={() => setShippingOption("express")} className={`w-full flex items-center justify-between py-3 px-3 rounded-lg border transition-colors ${shippingOption === "express" ? "border-primary bg-primary/5" : "border-gray-200"}`}>
           <div className="flex items-center gap-3">
             <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${shippingOption === "express" ? "border-primary" : "border-gray-300"}`}>
               {shippingOption === "express" && <div className="w-2 h-2 rounded-full bg-primary" />}
             </div>
             <div className="text-left">
-              <p className="text-sm text-gray-800 font-medium">TikTok Express</p>
+              <p className="text-sm text-gray-800 font-medium">{SHIPPING_OPTIONS.express.label}</p>
               <p className="text-xs text-gray-500">1 a 3 dias úteis</p>
             </div>
           </div>
-          <span className="text-sm font-bold text-gray-800">{formatBRL(EXPRESS_SHIPPING)}</span>
+          <span className="text-sm font-bold text-gray-800">{formatBRL(SHIPPING_OPTIONS.express.cost)}</span>
         </button>
       </div>
 
