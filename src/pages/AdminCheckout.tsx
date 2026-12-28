@@ -127,7 +127,7 @@ const AdminCheckout = () => {
   const [funnel, setFunnel] = useState({ siteVisits: 0, checkoutVisits: 0, buyClicks: 0, cpfFilled: 0, orderPlaced: 0 });
   const [metrics, setMetrics] = useState({ totalOrders: 0, pendingOrders: 0, paidOrders: 0, totalRevenue: 0, totalFees: 0, netRevenue: 0 });
   const [chartData, setChartData] = useState<any[]>([]);
-  const [gateway, setGateway] = useState({ active: "blackcat", blackcat_key_masked: null as string | null, paradise_key_masked: null as string | null, duttyfy_url_masked: null as string | null, buckpay_key_masked: null as string | null, buckpay_ua_masked: null as string | null, ironpay_key_masked: null as string | null, has_blackcat_key: false, has_paradise_key: false, has_duttyfy_url: false, has_buckpay_key: false, has_buckpay_ua: false, has_ironpay_key: false, has_nexuspag_key: false });
+  const [gateway, setGateway] = useState({ active: "blackcat", blackcat_key_masked: null as string | null, paradise_key_masked: null as string | null, duttyfy_url_masked: null as string | null, buckpay_key_masked: null as string | null, buckpay_ua_masked: null as string | null, ironpay_key_masked: null as string | null, has_blackcat_key: false, has_paradise_key: false, has_duttyfy_url: false, has_buckpay_key: false, has_buckpay_ua: false, has_ironpay_key: false, has_nexuspag_key: false, has_mangofy_key: false });
   const [pixels, setPixels] = useState<TikTokPixel[]>([]);
   const [paidSales, setPaidSales] = useState<PaidSale[]>([]);
 
@@ -331,7 +331,7 @@ const AdminCheckout = () => {
   }, [fetchMetrics]);
 
   const gatewayDisplayName = (gw: string) =>
-    gw === "blackcat" ? "Black Cat" : gw === "paradise" ? "Paradise" : gw === "buckpay" ? "BuckPay" : gw === "ironpay" ? "IronPay" : gw === "duttyfy" ? "Duttyfy" : gw === "nexuspag" ? "NexusPag" : gw;
+    gw === "blackcat" ? "Black Cat" : gw === "paradise" ? "Paradise" : gw === "buckpay" ? "BuckPay" : gw === "ironpay" ? "IronPay" : gw === "duttyfy" ? "Duttyfy" : gw === "nexuspag" ? "NexusPag" : gw === "mangofy" ? "Mangofy" : gw;
 
   const handleGatewaySwitch = (gw: string) => {
     if (gw === gateway.active) return;
@@ -341,11 +341,12 @@ const AdminCheckout = () => {
   const confirmGatewaySwitch = async () => {
     if (!session?.access_token || !pendingGateway) return;
     try {
-      await fetch(`${SUPABASE_URL}/functions/v1/checkout-admin-metrics?action=update-gateway`, {
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/checkout-admin-metrics?action=update-gateway`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
         body: JSON.stringify({ active_gateway: pendingGateway }),
       });
+      if (!response.ok) throw new Error("Falha ao alterar gateway");
       setGateway((g) => ({ ...g, active: pendingGateway }));
       toast.success(`Gateway alterado para ${gatewayDisplayName(pendingGateway)}`);
     } catch { toast.error("Erro ao alterar gateway"); }
@@ -926,6 +927,7 @@ const AdminCheckout = () => {
                       { id: "buckpay", name: "BuckPay", hasKey: gateway.has_buckpay_key && gateway.has_buckpay_ua },
                       { id: "ironpay", name: "IronPay", hasKey: gateway.has_ironpay_key },
                       { id: "nexuspag", name: "NexusPag", hasKey: gateway.has_nexuspag_key },
+                      { id: "mangofy", name: "Mangofy", hasKey: gateway.has_mangofy_key },
                     ].map((gw) => (
                       <button key={gw.id} onClick={() => handleGatewaySwitch(gw.id)}
                         className={`rounded-xl p-4 border-2 transition-all text-left ${gateway.active === gw.id

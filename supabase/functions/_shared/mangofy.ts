@@ -94,7 +94,8 @@ export async function requestMangofy(apiKey: string, storeCode: string, path: st
       response.status === 422 ? "Dados do pagamento recusados pela Mangofy" : "A Mangofy não conseguiu processar a solicitação";
     throw new Error(`Mangofy [${response.status}]: ${message}`);
   }
-  const data = await response.json();
+  const body = await response.json();
+  const data = body?.data || body;
   if (!data || typeof data.payment_code !== "string" || typeof data.external_code !== "string" ||
       typeof data.payment_status !== "string" || !Number.isInteger(data.payment_amount)) {
     throw new Error("Mangofy retornou dados de pagamento inválidos");

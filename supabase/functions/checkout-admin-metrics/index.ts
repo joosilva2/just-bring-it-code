@@ -61,11 +61,14 @@ serve(async (req) => {
         const { active_gateway, blackcat_api_key, paradise_api_key, duttyfy_api_url, buckpay_api_key, buckpay_user_agent, ironpay_api_key, redirect_url } = body;
         const updates: Record<string, any> = { updated_by: userId };
         if (active_gateway) {
-          const allowedGateways = ['blackcat', 'paradise', 'duttyfy', 'buckpay', 'ironpay', 'nexuspag'];
+          const allowedGateways = ['blackcat', 'paradise', 'duttyfy', 'buckpay', 'ironpay', 'nexuspag', 'mangofy'];
           if (!allowedGateways.includes(active_gateway)) {
             return new Response(JSON.stringify({ error: 'Gateway inválida' }), {
               status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
             });
+          }
+          if (active_gateway === 'mangofy' && !(Deno.env.get('MANGOFY_API_KEY') && Deno.env.get('MANGOFY_STORE_CODE'))) {
+            return new Response(JSON.stringify({ error: 'Mangofy não configurada' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
           }
           updates.active_gateway = active_gateway;
         }
@@ -401,6 +404,7 @@ serve(async (req) => {
         has_buckpay_ua: !!gatewayConfig?.buckpay_user_agent,
         has_ironpay_key: !!gatewayConfig?.ironpay_api_key,
         has_nexuspag_key: !!(Deno.env.get('LOVABLE_API_KEY') && Deno.env.get('UDC_NEXUSPAG_API_KEY')),
+        has_mangofy_key: !!(Deno.env.get('MANGOFY_API_KEY') && Deno.env.get('MANGOFY_STORE_CODE')),
       },
     }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { buildMangofyPix, requestMangofy, matchesMangofyOrder } from "../_shared/mangofy.ts";
 import {
   createNexusPagPayment,
   hasNexusPagCredentials,
@@ -391,6 +392,11 @@ serve(async (req) => {
         null;
     } else if (activeGateway === "nexuspag" && !hasNexusPagCredentials()) {
       throw new Error("NexusPag não está conectada ao projeto");
+    } else if (activeGateway === "mangofy") {
+      apiKey = Deno.env.get("MANGOFY_API_KEY") || null;
+      if (!apiKey || !Deno.env.get("MANGOFY_STORE_CODE")) {
+        throw new Error("Mangofy não configurada: chave API e Store Code necessários");
+      }
     }
 
     if (activeGateway === "buckpay" && !apiKey) {
@@ -475,7 +481,7 @@ serve(async (req) => {
     let usedGateway = activeGateway;
 
     const { contentId, productTitle, pageUrl } = getTrackingMeta(product_type, color, product_name);
-    const finalAmount = amount || 6420;
+    const finalAmount = amount || 12470;
 
     if (activeGateway === "blackcat") {
       const blackcatSaleData = {
@@ -779,6 +785,17 @@ serve(async (req) => {
           `[FALLBACK] ✅ Paradise processou com sucesso em ${(fallbackResult.duration / 1000).toFixed(2)}s`,
         );
       }
+    } else if (activeGateway === "mangofy") {
+      const payment = await requestMangofy(apiKey!, Deno.env.get("MANGOFY_STORE_CODE")!, "/api/v1/payment", buildMangofyPix({
+        externalRef, amount: finalAmount, productTitle, customer, shipping, clientIp,
+        postbackUrl: `${SUPABASE_URL}/functions/v1/mangofy-webhook`, tracking,
+      }));
+      if (!matchesMangofyOrder(payment, { external_ref: externalRef, gateway_transaction_id: payment.payment_code, amount: finalAmount }) || !payment.pix?.pix_qrcode_text) {
+        throw new Error("A Mangofy não retornou um PIX válido para este pedido");
+      }
+      responseData = { transactionId: payment.payment_code, externalRef, pixCode: payment.pix.pix_qrcode_text,
+        qrCodeBase64: payment.pix.pix_qrcode_image || null, amount: finalAmount };
+      usedGateway = "mangofy";
     } else if (activeGateway === "nexuspag") {
       const payment = await createNexusPagPayment({
         externalRef,

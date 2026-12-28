@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { requestMangofy, matchesMangofyOrder, normalizeMangofyStatus } from "../_shared/mangofy.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -331,7 +332,7 @@ serve(async (req) => {
       if (extRef) {
         const { data } = await supabaseAdmin
           .from("orders")
-          .select("id, status, paid_at")
+          .select("id, status, paid_at, gateway, gateway_transaction_id, external_ref, amount")
           .eq("external_ref", extRef)
           .limit(1)
           .maybeSingle();
@@ -340,11 +341,21 @@ serve(async (req) => {
       if (!existingOrder && txId) {
         const { data } = await supabaseAdmin
           .from("orders")
-          .select("id, status, paid_at")
+          .select("id, status, paid_at, gateway, gateway_transaction_id, external_ref, amount")
           .eq("gateway_transaction_id", String(txId))
           .limit(1)
           .maybeSingle();
         existingOrder = data;
+      }
+
+      if (existingOrder?.gateway === "mangofy") {
+        const payment = await requestMangofy(Deno.env.get("MANGOFY_API_KEY") || "", Deno.env.get("MANGOFY_STORE_CODE") || "",
+          `/api/v1/payment/${encodeURIComponent(existingOrder.gateway_transaction_id)}`);
+        if (!matchesMangofyOrder(payment, existingOrder) || normalizeMangofyStatus(payment.payment_status) !== normalizedStatus) {
+          return new Response(JSON.stringify({ error: "Mangofy não confirmou o status informado" }), {
+            status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
       }
 
       // Skip duplicate updates, but keep forwarding duplicate PAID to ensure UTMify consistency
@@ -381,6 +392,7 @@ serve(async (req) => {
           .update(updateData)
           .eq("external_ref", extRef)
           .neq("status", normalizedStatus)
+          .or("gateway.neq.mangofy" + (existingOrder?.gateway === "mangofy" ? `,id.eq.${existingOrder.id}` : ""))
           .select();
         if (rows?.length) actuallyUpdated = true;
       }
@@ -391,6 +403,7 @@ serve(async (req) => {
           .update(updateData)
           .eq("gateway_transaction_id", String(txId))
           .neq("status", normalizedStatus)
+          .or("gateway.neq.mangofy" + (existingOrder?.gateway === "mangofy" ? `,id.eq.${existingOrder.id}` : ""))
           .select();
         if (rows?.length) actuallyUpdated = true;
       }

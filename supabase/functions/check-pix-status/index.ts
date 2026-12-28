@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { requestMangofy, matchesMangofyOrder, normalizeMangofyStatus } from "../_shared/mangofy.ts";
 import {
   fetchNexusPagPayment,
   matchesNexusPagOrder,
@@ -492,6 +493,22 @@ serve(async (req) => {
       }
     }
 
+    if (order.gateway === "mangofy" && order.gateway_transaction_id) {
+      const payment = await requestMangofy(Deno.env.get("MANGOFY_API_KEY") || "", Deno.env.get("MANGOFY_STORE_CODE") || "",
+        `/api/v1/payment/${encodeURIComponent(order.gateway_transaction_id)}`);
+      if (!matchesMangofyOrder(payment, order)) throw new Error("A transação Mangofy não corresponde ao pedido");
+      const status = normalizeMangofyStatus(payment.payment_status);
+      if (status !== "pending") {
+        const paidAt = status === "paid" ? payment.approved_at || new Date().toISOString() : null;
+        const { error } = await supabaseAdmin.from("orders").update({ status, ...(paidAt ? { paid_at: paidAt } : {}) }).eq("id", order.id);
+        if (error) throw error;
+        if (status === "paid") await ensurePaidTracking(supabaseAdmin, { ...order, status, paid_at: paidAt });
+        return new Response(JSON.stringify({ status, amount: order.amount }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
+
     // NexusPag: always validate the provider transaction, reference and amount.
     if (order.gateway === "nexuspag" && order.gateway_transaction_id) {
       const payment = await fetchNexusPagPayment(order.gateway_transaction_id);
@@ -611,6 +628,7 @@ serve(async (req) => {
               headers: { ...corsHeaders, "Content-Type": "application/json" },
             },
           );
+        }
       }
     }
 
@@ -642,8 +660,6 @@ serve(async (req) => {
           console.error("[CheckPix] IronPay fetch error:", e);
         }
       }
-    }
-
     }
 
     return new Response(

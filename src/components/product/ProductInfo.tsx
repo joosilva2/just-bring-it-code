@@ -9,9 +9,9 @@ const ProductInfo = () => (
         <span><Zap aria-hidden="true" />PROMOÇÃO <br />RELÂMPAGO</span>
       </div>
       <div className="product-promotion-price">
-        <strong>R$ 64,20</strong>
+        <strong>R$ 124,70</strong>
         <del>R$ 149,90</del>
-        <span className="product-discount">-55%</span>
+        <span className="product-discount">-17%</span>
       </div>
       </div>
       <div className="product-promotion-deadline">
@@ -21,7 +21,7 @@ const ProductInfo = () => (
     </div>
     <div className="product-installments">
       <CreditCard aria-hidden="true" />
-      <span>6x de <strong>R$ 10,70</strong> sem juros no cartão</span>
+      <span>6x de <strong>R$ 20,78</strong> sem juros no cartão</span>
     </div>
     <div className="product-summary">
       <div className="product-offer-tag">
