@@ -6,17 +6,13 @@ const ProductInfo = () => (
       <div className="product-promotion-offer">
       <div className="product-promotion-labels">
         <span><Zap aria-hidden="true" />PAGUE 1 <br />LEVE 2</span>
-        <span><Zap aria-hidden="true" />PROMOÇÃO <br />RELÂMPAGO</span>
+        <span><Zap aria-hidden="true" />QUEIMA DE <br />ESTOQUE</span>
       </div>
       <div className="product-promotion-price">
         <strong>R$ 124,70</strong>
         <del>R$ 149,90</del>
         <span className="product-discount">-17%</span>
       </div>
-      </div>
-      <div className="product-promotion-deadline">
-        <span>PROMOÇÃO VÁLIDA ATÉ:</span>
-        <strong>DIA 15/01</strong>
       </div>
     </div>
     <div className="product-installments">
