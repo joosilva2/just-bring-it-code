@@ -181,6 +181,7 @@ export type Database = {
           gateway: string
           gateway_transaction_id: string | null
           id: string
+          items: Json | null
           paid_at: string | null
           pix_code: string | null
           pix_qr_base64: string | null
@@ -226,6 +227,7 @@ export type Database = {
           gateway?: string
           gateway_transaction_id?: string | null
           id?: string
+          items?: Json | null
           paid_at?: string | null
           pix_code?: string | null
           pix_qr_base64?: string | null
@@ -270,6 +272,7 @@ export type Database = {
           gateway?: string
           gateway_transaction_id?: string | null
           id?: string
+          items?: Json | null
           paid_at?: string | null
           pix_code?: string | null
           pix_qr_base64?: string | null

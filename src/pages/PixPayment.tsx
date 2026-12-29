@@ -11,7 +11,7 @@ const PixPayment = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const state = location.state as { pixData: any; total: number; color: string; externalRef?: string; customerEmail?: string; customerPhone?: string } | null;
+  const state = location.state as { pixData: any; total: number; color: string; quantity?: number; externalRef?: string; customerEmail?: string; customerPhone?: string } | null;
 
   const pixData = state?.pixData;
   const total = state?.total || 0;
@@ -19,6 +19,7 @@ const PixPayment = () => {
   const customerEmail = state?.customerEmail || '';
   const customerPhone = state?.customerPhone || '';
   const color = state?.color || '2pretos';
+  const quantity = state?.quantity || 1;
 
   const [copied, setCopied] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(600);
@@ -152,7 +153,7 @@ const PixPayment = () => {
       await trackCompletePaymentAsync(orderAmount || total, 'BRL', `purchase_${externalRef}`, {
         contentId: 'armario-homeflex',
         contentName: variantNames[color] || 'Armário HomeFlex de Aço Multifuncional',
-        quantity: 1,
+        quantity,
       });
 
       if (!cancelled) {

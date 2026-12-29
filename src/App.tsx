@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
+import { CartProvider } from "./hooks/useCart";
 
 // Lazy-load every non-home route so the homepage bundle stays small.
 // Heavy admin/dashboard pages (recharts ~221KB, etc.) are no longer
@@ -19,6 +20,7 @@ const ShippingPolicy = lazy(() => import("./pages/ShippingPolicy"));
 const ShippingNotice = lazy(() => import("./pages/ShippingNotice"));
 const Contact = lazy(() => import("./pages/Contact"));
 const Checkout = lazy(() => import("./pages/Checkout"));
+const Cart = lazy(() => import("./pages/Cart"));
 const PixPayment = lazy(() => import("./pages/PixPayment"));
 const TikTokAdsDashboard = lazy(() => import("./pages/TikTokAdsDashboard"));
 const ProductPage = lazy(() => import("./pages/ProductPage"));
@@ -42,6 +44,7 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
+        <CartProvider>
         <Suspense fallback={<RouteFallback />}>
           <Routes>
             <Route path="/" element={<Index />} />
@@ -56,6 +59,7 @@ const App = () => (
             <Route path="/politica-envio" element={<ShippingPolicy />} />
             <Route path="/contato" element={<Contact />} />
             <Route path="/checkout" element={<Checkout />} />
+            <Route path="/carrinho" element={<Cart />} />
             <Route path="/pix" element={<PixPayment />} />
             <Route path="/bmtt" element={<TikTokAdsDashboard />} />
             <Route path="/produto/:slug" element={<ProductPage />} />
@@ -70,6 +74,7 @@ const App = () => (
             <Route path="*" element={<SlugRedirect />} />
           </Routes>
         </Suspense>
+        </CartProvider>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

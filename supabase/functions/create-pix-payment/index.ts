@@ -35,6 +35,38 @@ const variantLabelMap: Record<string, string> = {
   "branca": "Branca",
 };
 
+type OrderItemInput = { color: string; quantity: number };
+
+const normalizeOrderItems = (
+  rawItems: unknown,
+  fallbackColor: unknown,
+  fallbackQuantity: unknown,
+): OrderItemInput[] => {
+  if (rawItems === undefined || rawItems === null) {
+    const color = String(fallbackColor || "2pretos");
+    const quantity = Number(fallbackQuantity ?? 1);
+    if (!variantLabelMap[color] || !Number.isInteger(quantity) || quantity < 1 || quantity > 100) {
+      throw new Error("Itens do pedido inválidos");
+    }
+    return [{ color, quantity }];
+  }
+
+  if (!Array.isArray(rawItems) || rawItems.length < 1 || rawItems.length > 20) {
+    throw new Error("O carrinho deve conter entre 1 e 20 opções");
+  }
+
+  return rawItems.map((entry) => {
+    if (!entry || typeof entry !== "object") throw new Error("Item do carrinho inválido");
+    const item = entry as { color?: unknown; variant?: unknown; quantity?: unknown };
+    const color = String(item.color ?? item.variant ?? "");
+    const quantity = Number(item.quantity ?? 1);
+    if (!variantLabelMap[color] || !Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
+      throw new Error("Variante ou quantidade do carrinho inválida");
+    }
+    return { color, quantity };
+  });
+};
+
 const getTrackingMeta = (
   productType?: string | null,
   color?: string | null,
@@ -421,7 +453,7 @@ serve(async (req) => {
 
     const UTMIFY_TOKEN = Deno.env.get("UTMIFY_TOKEN");
     const body = await req.json();
-    const { customer, shipping, color, amount, tracking, product_type, product_name } = body;
+    const { customer, shipping, color, amount, tracking, product_type, product_name, items, quantity } = body;
 
     // Capture client IP / User-Agent for TikTok EMQ
     const xff = req.headers.get("x-forwarded-for") || "";
@@ -472,6 +504,17 @@ serve(async (req) => {
         },
       );
     }
+
+    let orderItems: OrderItemInput[];
+    try {
+      orderItems = normalizeOrderItems(items, color, quantity);
+    } catch (error) {
+      return new Response(
+        JSON.stringify({ success: false, error: error instanceof Error ? error.message : "Itens do pedido inválidos" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+    const totalQuantity = orderItems.reduce((sum, item) => sum + item.quantity, 0);
 
     const postbackUrl = `${SUPABASE_URL}/functions/v1/payment-webhook`;
     const paradisePostbackUrl = `${SUPABASE_URL}/functions/v1/paradise-webhook`;
@@ -878,8 +921,9 @@ serve(async (req) => {
       gateway_transaction_id: String(responseData?.transactionId || ""),
       status: "pending",
       amount: finalAmount,
-      color,
-      quantity: 1,
+      color: orderItems[0]?.color || color,
+      quantity: totalQuantity,
+      items: orderItems,
       customer_name: customer.name,
       customer_email: customer.email,
       customer_phone: customer.phone.replace(/\D/g, ""),

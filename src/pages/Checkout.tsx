@@ -4,14 +4,14 @@ import { ArrowLeft, MapPin, ShieldCheck, Star, ChevronRight, ChevronUp, ChevronD
 import { supabase } from "@/integrations/supabase/client";
 import { getPixPaymentError } from "@/lib/pixPaymentError";
 import { getShippingCost, SHIPPING_OPTIONS, type ShippingOption } from "@/lib/shipping";
+import { getCartItemCount, normalizeCartItems, readCart, updateCartItemQuantity, type CartItem } from "@/lib/cart";
+import { HOME_FLEX_ORIGINAL_PRICE, HOME_FLEX_UNIT_PRICE, HOME_FLEX_VARIANT_MAP, isHomeFlexVariant, type HomeFlexVariant } from "@/lib/homeflex";
+import { useCart } from "@/hooks/useCart";
 import { getVisitorId } from "@/lib/tracking";
 import { initTikTokPixels, trackInitiateCheckout, getStoredUtmParams } from "@/lib/tiktokPixel";
 import useVisitorPresence from "@/hooks/useVisitorPresence";
-import flexV2pretos from "@/assets/flex-variant-2pretos.png";
-import flexV2brancos from "@/assets/flex-variant-2brancos.png";
-import flexV1cada from "@/assets/flex-variant-1cada.png";
 import pixIcon from "@/assets/pix-icon.png";
-type VariantValue = "2pretos" | "2brancos" | "1cada";
+type VariantValue = HomeFlexVariant;
 
 const VARIANT_PRODUCT_LABELS: Record<VariantValue, string> = {
   "2pretos": "Armário HomeFlex de Aço Multifuncional - 2 Pretos",
@@ -20,10 +20,23 @@ const VARIANT_PRODUCT_LABELS: Record<VariantValue, string> = {
 };
 
 interface CheckoutState {
-  color: VariantValue;
+  color?: VariantValue;
+  items?: CartItem[];
+  fromCart?: boolean;
 }
-const UNIT_PRICE = 12470;
-const ORIGINAL_UNIT = 14990;
+const UNIT_PRICE = HOME_FLEX_UNIT_PRICE;
+const ORIGINAL_UNIT = HOME_FLEX_ORIGINAL_PRICE;
+
+const resolveCheckout = (state: CheckoutState | null): { items: CartItem[]; fromCart: boolean } => {
+  const stateItems = normalizeCartItems(state?.items);
+  if (stateItems.length > 0) return { items: stateItems, fromCart: state?.fromCart === true };
+  if (state?.color && isHomeFlexVariant(state.color)) {
+    return { items: [{ variant: state.color, quantity: 1 }], fromCart: false };
+  }
+  const savedItems = readCart();
+  if (savedItems.length > 0) return { items: savedItems, fromCart: true };
+  return { items: [{ variant: "2pretos", quantity: 1 }], fromCart: false };
+};
 const formatCPF = (v: string) => {
   const n = v.replace(/\D/g, '').slice(0, 11);
   if (n.length <= 3) return n;
@@ -82,7 +95,12 @@ const Checkout = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const state = location.state as CheckoutState | null;
-  const color: VariantValue = state?.color || "2pretos";
+  const { clearCart } = useCart();
+  const [initialCheckout] = useState(() => resolveCheckout(state));
+  const [items, setItems] = useState<CartItem[]>(initialCheckout.items);
+  const fromCart = initialCheckout.fromCart;
+  const qty = getCartItemCount(items);
+  const color: VariantValue = items[0]?.variant || "2pretos";
   const errorRef = useRef<HTMLDivElement>(null);
   const addressRef = useRef<HTMLDivElement>(null);
   const cpfRef = useRef<HTMLDivElement>(null);
@@ -131,12 +149,11 @@ const Checkout = () => {
   const [cepLoading, setCepLoading] = useState(false);
 
   // Quantity & Shipping & Coupon
-  const [qty, setQty] = useState(1);
   const [shippingOption, setShippingOption] = useState<ShippingOption>("standard");
   const [couponCode, setCouponCode] = useState("");
   const [couponApplied, setCouponApplied] = useState(false);
   const [couponError, setCouponError] = useState("");
-  const productName = VARIANT_PRODUCT_LABELS[color];
+  const productName = items.length > 1 ? `Carrinho Casa Prática (${qty} itens)` : VARIANT_PRODUCT_LABELS[color];
 
   // Auto-apply coupon from sessionStorage (exit intent popup)
   useEffect(() => {
@@ -343,6 +360,8 @@ const Checkout = () => {
       } = await supabase.functions.invoke('create-pix-payment', {
         body: {
           color,
+          items: items.map((item) => ({ color: item.variant, quantity: item.quantity })),
+          quantity: qty,
           amount: total,
           customer: {
             name: name.trim(),
@@ -369,6 +388,8 @@ const Checkout = () => {
       });
       if (fnError || !data?.success) throw new Error(await getPixPaymentError(fnError, data));
 
+      if (fromCart) clearCart();
+
       // Track order placed
       supabase.from("checkout_events").insert({
         visitor_id: getVisitorId(),
@@ -385,6 +406,8 @@ const Checkout = () => {
           pixData: data.data,
           total,
           color,
+          items,
+          quantity: qty,
           externalRef: data.data?.externalRef || data.data?.external_ref,
           customerEmail: email,
           customerPhone: phone.replace(/\D/g, ''),
@@ -397,13 +420,6 @@ const Checkout = () => {
       setLoading(false);
     }
   };
-  const variantMap: Record<VariantValue, { image: string; label: string }> = {
-    "2pretos": { image: flexV2pretos, label: "2 Pretos" },
-    "2brancos": { image: flexV2brancos, label: "2 Brancos" },
-    "1cada": { image: flexV1cada, label: "1 Preto e 1 Branco" },
-  };
-  const productImage = variantMap[color].image;
-  const colorLabel = variantMap[color].label;
   return <div className="min-h-screen bg-gray-50 max-w-md mx-auto overflow-x-hidden w-full">
       {/* Header */}
       <div className="sticky top-0 z-30 bg-white border-b border-gray-200 px-4 py-3 flex items-center gap-3">
@@ -478,36 +494,52 @@ const Checkout = () => {
           <span className="text-xs text-emerald-600 font-medium">Muito bem avaliado! 4.8/5,0</span>
         </div>
 
-        {/* Product row */}
-        <div className="flex gap-3">
-          <img src={productImage} alt="Armário HomeFlex" className="w-20 h-20 rounded-lg object-contain bg-gray-50" />
-          <div className="flex-1 min-w-0">
-            <p className="text-sm text-gray-800 leading-snug line-clamp-2">[PAGUE 1 LEVE 2] Armário HomeFlex de Aço Multifuncional</p>
-            <p className="text-xs text-gray-500 mt-0.5">{colorLabel}</p>
-            <div className="flex items-center gap-1 mt-0.5">
-              <span className="text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full">🔄 Devolução gratuita</span>
-            </div>
-            <div className="flex items-center justify-between mt-1.5">
-              <div>
-                <span className="text-sm font-bold text-primary">{formatBRL(UNIT_PRICE)}</span>
-                <span className="text-[10px] text-primary ml-1">🏷</span>
-                <div className="flex items-center gap-1">
-                  <span className="text-xs text-gray-400 line-through">{formatBRL(ORIGINAL_UNIT)}</span>
-                  <span className="text-xs text-primary font-medium">-{discountPercent}%</span>
+        {items.map((item) => {
+          const variant = HOME_FLEX_VARIANT_MAP[item.variant];
+          return (
+            <div key={item.variant} className="mb-4 flex gap-3 border-b border-gray-100 pb-4 last:mb-0 last:border-0 last:pb-0">
+              <img src={variant.image} alt={`Armário HomeFlex - ${variant.label}`} className="w-20 h-20 rounded-lg object-contain bg-gray-50" />
+              <div className="flex-1 min-w-0">
+                <p className="text-sm text-gray-800 leading-snug line-clamp-2">[PAGUE 1 LEVE 2] Armário HomeFlex de Aço Multifuncional</p>
+                <p className="text-xs text-gray-500 mt-0.5">{variant.label}</p>
+                <div className="flex items-center gap-1 mt-0.5">
+                  <span className="text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full">🔄 Devolução gratuita</span>
+                </div>
+                <div className="flex items-center justify-between mt-1.5">
+                  <div>
+                    <span className="text-sm font-bold text-primary">{formatBRL(UNIT_PRICE)}</span>
+                    <span className="text-[10px] text-primary ml-1">🏷</span>
+                    <div className="flex items-center gap-1">
+                      <span className="text-xs text-gray-400 line-through">{formatBRL(ORIGINAL_UNIT)}</span>
+                      <span className="text-xs text-primary font-medium">-{discountPercent}%</span>
+                    </div>
+                  </div>
+                  <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden">
+                    <button
+                      type="button"
+                      aria-label={`Diminuir quantidade de ${variant.label}`}
+                      onClick={() => setItems((current) => updateCartItemQuantity(current, item.variant, item.quantity - 1))}
+                      disabled={item.quantity <= 1}
+                      className="px-2.5 py-1.5 text-gray-400 active:bg-gray-100 disabled:opacity-30"
+                    >
+                      <Minus className="h-3 w-3" />
+                    </button>
+                    <span className="px-3 py-1.5 text-sm text-gray-800 border-x border-gray-200 min-w-[32px] text-center">{item.quantity}</span>
+                    <button
+                      type="button"
+                      aria-label={`Aumentar quantidade de ${variant.label}`}
+                      onClick={() => setItems((current) => updateCartItemQuantity(current, item.variant, item.quantity + 1))}
+                      disabled={item.quantity >= 10}
+                      className="px-2.5 py-1.5 text-gray-400 active:bg-gray-100 disabled:opacity-30"
+                    >
+                      <Plus className="h-3 w-3" />
+                    </button>
+                  </div>
                 </div>
               </div>
-              <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden">
-                <button onClick={() => setQty(q => Math.max(1, q - 1))} className="px-2.5 py-1.5 text-gray-400 active:bg-gray-100">
-                  <Minus className="h-3 w-3" />
-                </button>
-                <span className="px-3 py-1.5 text-sm text-gray-800 border-x border-gray-200 min-w-[32px] text-center">{qty}</span>
-                <button onClick={() => setQty(q => Math.min(10, q + 1))} className="px-2.5 py-1.5 text-gray-400 active:bg-gray-100">
-                  <Plus className="h-3 w-3" />
-                </button>
-              </div>
             </div>
-          </div>
-        </div>
+          );
+        })}
       </div>
 
       {/* Shipping options */}
