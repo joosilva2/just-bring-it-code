@@ -10,6 +10,7 @@ import { useCart } from "@/hooks/useCart";
 import { getVisitorId } from "@/lib/tracking";
 import { initTikTokPixels, trackInitiateCheckout, getStoredUtmParams } from "@/lib/tiktokPixel";
 import useVisitorPresence from "@/hooks/useVisitorPresence";
+import { explicitAdAcceptance } from "@/lib/ad-consent";
 import pixIcon from "@/assets/pix-icon.png";
 type VariantValue = HomeFlexVariant;
 
@@ -409,6 +410,7 @@ const Checkout = () => {
           items,
           quantity: qty,
           externalRef: data.data?.externalRef || data.data?.external_ref,
+          googleRegion: { region: estado, acceptedAtCheckout: explicitAdAcceptance() },
           customerEmail: email,
           customerPhone: phone.replace(/\D/g, ''),
         }

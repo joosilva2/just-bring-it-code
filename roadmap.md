@@ -12,3 +12,5 @@
 - [x] Add a persistent shopping cart with variant selection, quantity editing and multi-item checkout.
 - [x] Add a Google Ads checkout admin tab and send approved purchase conversions with the confirmed order value.
 - [x] Cancel additional customer-data and consent UI changes at the owner's request; preserve the existing purchase pixel and checkout structure.
+
+- [ ] Forward existing checkout UF to the purchase pixel without UI changes; verify consent gating and explain unavailable gender.

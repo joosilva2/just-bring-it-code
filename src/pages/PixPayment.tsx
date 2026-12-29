@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Copy, CheckCircle } from "lucide-react";
 import { initTikTokPixels, identifyTikTokUser, trackCompletePaymentAsync } from "@/lib/tiktokPixel";
-import { trackGooglePurchase } from "@/lib/googlePixel";
+import { trackGooglePurchase, type GooglePurchaseRegion } from "@/lib/googlePixel";
 import { supabase } from "@/integrations/supabase/client";
 
 const formatBRL = (cents: number) => (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -11,7 +11,7 @@ const PixPayment = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const state = location.state as { pixData: any; total: number; color: string; quantity?: number; externalRef?: string; customerEmail?: string; customerPhone?: string } | null;
+  const state = location.state as { pixData: any; total: number; color: string; quantity?: number; externalRef?: string; customerEmail?: string; customerPhone?: string; googleRegion?: GooglePurchaseRegion } | null;
 
   const pixData = state?.pixData;
   const total = state?.total || 0;
@@ -149,7 +149,7 @@ const PixPayment = () => {
     let cancelled = false;
 
     const sendPurchase = async () => {
-      await trackGooglePurchase(orderAmount || total, externalRef, 'BRL');
+      await trackGooglePurchase(orderAmount || total, externalRef, 'BRL', state?.googleRegion);
       await trackCompletePaymentAsync(orderAmount || total, 'BRL', `purchase_${externalRef}`, {
         contentId: 'armario-homeflex',
         contentName: variantNames[color] || 'Armário HomeFlex de Aço Multifuncional',

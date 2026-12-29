@@ -1,5 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
-import { permitsOrdinaryAds, updateGoogleAdConsent } from "./ad-consent";
+import { explicitAdAcceptance, permitsOrdinaryAds, updateGoogleAdConsent } from "./ad-consent";
 
 declare global {
   interface Window {
@@ -7,6 +7,8 @@ declare global {
     gtag?: (...args: unknown[]) => void;
   }
 }
+
+export type GooglePurchaseRegion = { region: string; acceptedAtCheckout: boolean };
 
 type GooglePixel = { pixel_id: string; conversion_label: string | null };
 
@@ -87,11 +89,18 @@ export async function trackGooglePurchase(
   amountInCents: number,
   transactionId: string,
   currency = "BRL",
+  location?: GooglePurchaseRegion,
 ) {
   try {
     if (!Number.isFinite(amountInCents) || amountInCents <= 0 || !transactionId) return;
     await initGooglePixels();
     if (!(await permitsOrdinaryAds()) || !window.gtag || loadedPixels.length === 0) return;
+    // Address data requires event-time and current explicit advertising acceptance.
+    const region = location?.region?.trim().toUpperCase();
+    const brazilStates = "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
+    const userData = location?.acceptedAtCheckout && explicitAdAcceptance() && region && brazilStates.includes(region)
+      ? { address: { region, country: "BR" } } : null;
+    window.gtag("set", "user_data", userData);
     for (const p of loadedPixels) {
       if (!p.conversion_label) continue;
       window.gtag("event", "conversion", {
@@ -99,6 +108,7 @@ export async function trackGooglePurchase(
         ...buildGoogleConversionEvent(amountInCents, transactionId, currency),
       });
     }
+    window.gtag("set", "user_data", null);
   } catch (e) {
     console.error("Google purchase event failed:", e);
   }

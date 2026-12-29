@@ -57,7 +57,7 @@ const PrivacyPolicy = () => {
             <p>
               Utilizamos o Google Ads para medir o desempenho da publicidade. Quando um pagamento é confirmado,
               podemos enviar o valor da compra, a moeda e o identificador do pedido para contabilizar a conversão
-              e evitar contagem duplicada. Não enviamos dados de pagamento nesse evento.
+              e evitar contagem duplicada. Quando há autorização explícita para publicidade, também podemos enviar o estado (UF) e o país informados na entrega nos campos de conversões otimizadas do Google Ads. Não enviamos dados de pagamento ou gênero nesse evento.
             </p>
             <p>
               Nas regiões que exigem consentimento para publicidade, o carregamento do Google Ads fica bloqueado.
