@@ -107,7 +107,7 @@ const timeAgo = (dateStr: string) => {
   return `há ${days} dia${days > 1 ? "s" : ""}`;
 };
 
-type ActiveTab = "dashboard" | "paid-sales";
+type ActiveTab = "dashboard" | "paid-sales" | "google-ads";
 
 const AdminCheckout = () => {
   const navigate = useNavigate();
@@ -152,7 +152,6 @@ const AdminCheckout = () => {
   const [pinterestTags, setPinterestTags] = useState<PinterestTag[]>([]);
   const [newPinterestId, setNewPinterestId] = useState("");
   const [newPinterestLabel, setNewPinterestLabel] = useState("");
-  const [showGoogleSettings, setShowGoogleSettings] = useState(false);
   const [googlePixels, setGooglePixels] = useState<GooglePixel[]>([]);
   const [newGoogleId, setNewGoogleId] = useState("");
   const [newGoogleConvLabel, setNewGoogleConvLabel] = useState("");
@@ -443,8 +442,19 @@ const AdminCheckout = () => {
   };
 
   const handleAddGooglePixel = async () => {
-    if (!session?.access_token || !newGoogleId.trim()) {
-      toast.error("Insira o ID do Pixel do Google");
+    if (!session?.access_token) return;
+    const rawId = newGoogleId.trim().toUpperCase();
+    const pixelId = /^\d+$/.test(rawId) ? `AW-${rawId}` : rawId;
+    if (!/^AW-\d+$/.test(pixelId)) {
+      toast.error("Insira o ID no formato AW-123456789");
+      return;
+    }
+    if (!newGoogleConvLabel.trim()) {
+      toast.error("Insira o rótulo de conversão");
+      return;
+    }
+    if (googlePixels.some((pixel) => pixel.pixel_id === pixelId)) {
+      toast.error("Essa conversão já está configurada");
       return;
     }
     try {
@@ -452,8 +462,8 @@ const AdminCheckout = () => {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
         body: JSON.stringify({
-          pixel_id: newGoogleId.trim(),
-          conversion_label: newGoogleConvLabel.trim() || null,
+          pixel_id: pixelId,
+          conversion_label: newGoogleConvLabel.trim(),
           label: newGoogleLabel.trim() || null,
         }),
       });
@@ -462,10 +472,10 @@ const AdminCheckout = () => {
       setNewGoogleId("");
       setNewGoogleConvLabel("");
       setNewGoogleLabel("");
-      toast.success("Pixel do Google adicionado!");
+      toast.success("Conversão do Google Ads salva!");
       fetchMetrics();
     } catch {
-      toast.error("Erro ao adicionar pixel do Google");
+      toast.error("Erro ao salvar conversão do Google Ads");
     }
   };
 
@@ -483,6 +493,20 @@ const AdminCheckout = () => {
     } catch {
       toast.error("Erro ao remover pixel do Google");
     }
+  };
+
+  const handleToggleGooglePixel = async (pixel: GooglePixel) => {
+    const nextActive = !pixel.is_active;
+    const { error } = await supabase
+      .from("google_pixels")
+      .update({ is_active: nextActive })
+      .eq("id", pixel.id);
+    if (error) {
+      toast.error("Erro ao atualizar conversão do Google Ads");
+      return;
+    }
+    setGooglePixels((current) => current.map((item) => item.id === pixel.id ? { ...item, is_active: nextActive } : item));
+    toast.success(nextActive ? "Conversão ativada!" : "Conversão desativada!");
   };
 
   const handleTogglePixelSetting = async (pixel: TikTokPixel, field: "track_pending" | "track_paid") => {
@@ -593,9 +617,87 @@ const AdminCheckout = () => {
             style={{ fontFamily: "'Montserrat', sans-serif" }}>
             Vendas Pagas
           </button>
+          <button onClick={() => setActiveTab("google-ads")}
+            className={`rounded-[0.75rem] px-5 py-3 text-sm font-semibold transition-all ${activeTab === "google-ads" ? tabActive : tabInactive}`}
+            style={{ fontFamily: "'Montserrat', sans-serif" }}>
+            Google Ads
+          </button>
         </div>
 
-        {activeTab === "paid-sales" ? (
+        {activeTab === "google-ads" ? (
+          <div className="space-y-6">
+            <div className={`rounded-[0.75rem] border p-5 ${card}`}>
+              <div className="flex items-start gap-3 mb-5">
+                <div className="w-10 h-10 rounded-xl bg-blue-500/15 flex items-center justify-center shrink-0">
+                  <Tag className="h-5 w-5 text-blue-500" />
+                </div>
+                <div>
+                  <h2 className="text-base font-bold">Conversão de compra do Google Ads</h2>
+                  <p className={`text-xs mt-1 ${textMuted}`}>Envia a compra após a confirmação do pagamento, com o valor do pedido em reais.</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+                <div>
+                  <label htmlFor="google-conversion-id" className={`text-xs font-semibold ${textMuted} block mb-1.5`}>ID de conversão / destino</label>
+                  <Input id="google-conversion-id" value={newGoogleId} onChange={(e) => setNewGoogleId(e.target.value)}
+                    placeholder="AW-18663145325" className={`${inputBg} text-sm h-10 rounded-xl`} />
+                </div>
+                <div>
+                  <label htmlFor="google-conversion-label" className={`text-xs font-semibold ${textMuted} block mb-1.5`}>Rótulo de conversão</label>
+                  <Input id="google-conversion-label" value={newGoogleConvLabel} onChange={(e) => setNewGoogleConvLabel(e.target.value)}
+                    placeholder="hHETCM2podcdEO3-o8NF" className={`${inputBg} text-sm h-10 rounded-xl`} />
+                </div>
+                <div>
+                  <label htmlFor="google-conversion-name" className={`text-xs font-semibold ${textMuted} block mb-1.5`}>Nome interno (opcional)</label>
+                  <Input id="google-conversion-name" value={newGoogleLabel} onChange={(e) => setNewGoogleLabel(e.target.value)}
+                    placeholder="Compra aprovada" className={`${inputBg} text-sm h-10 rounded-xl`} />
+                </div>
+              </div>
+              <Button size="sm" onClick={handleAddGooglePixel} className="bg-blue-600 hover:bg-blue-700 rounded-xl h-9 text-xs">
+                <Save className="h-3.5 w-3.5 mr-1" /> Salvar conversão
+              </Button>
+            </div>
+
+            <div className={`rounded-[0.75rem] border p-5 ${card}`}>
+              <h2 className="text-sm font-bold mb-4">Conversões configuradas</h2>
+              {googlePixels.length === 0 ? (
+                <p className={`text-xs ${textMuted2} text-center py-4`}>Nenhuma conversão do Google Ads configurada ainda</p>
+              ) : (
+                <div className="space-y-3">
+                  {googlePixels.map((pixel) => (
+                    <div key={pixel.id} className={`rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${darkMode ? 'bg-[#1E293B]/50' : 'bg-gray-50'}`}>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className={`text-sm font-mono font-semibold ${text}`}>{pixel.pixel_id}</span>
+                          {pixel.label && <span className={`text-[10px] ${textMuted2}`}>({pixel.label})</span>}
+                          <span className={`text-[10px] px-1.5 py-0.5 rounded ${pixel.is_active ? 'bg-green-500/15 text-green-500' : 'bg-gray-500/15 text-gray-400'}`}>
+                            {pixel.is_active ? 'Ativa' : 'Inativa'}
+                          </span>
+                        </div>
+                        <p className={`text-xs mt-1.5 break-all ${textMuted2}`}>Rótulo: {pixel.conversion_label || "não informado"}</p>
+                        <p className={`text-[11px] mt-1 ${textMuted2}`}>Evento: conversion · Valor: total pago · Moeda: BRL</p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button onClick={() => handleToggleGooglePixel(pixel)} aria-label={`${pixel.is_active ? 'Desativar' : 'Ativar'} conversão ${pixel.pixel_id}`}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${btnOutline}`}>
+                          {pixel.is_active ? 'Desativar' : 'Ativar'}
+                        </button>
+                        <button onClick={() => handleDeleteGooglePixel(pixel.id)} aria-label={`Remover conversão ${pixel.pixel_id}`}
+                          className="p-1.5 rounded-lg hover:bg-red-500/20 text-gray-400 hover:text-red-400 transition-colors">
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className={`rounded-xl p-4 text-xs ${darkMode ? 'bg-blue-500/10 text-blue-200' : 'bg-blue-50 text-blue-800'}`}>
+              O código do pedido é enviado como <strong>transaction_id</strong> para evitar contagem duplicada. A conversão anterior fica preservada quando é desativada.
+            </div>
+          </div>
+        ) : activeTab === "paid-sales" ? (
           <PaidSalesTab paidSales={paidSales} dateRange={dateRange} setDateRange={setDateRange}
             darkMode={darkMode} card={card} textMuted={textMuted} textMuted2={textMuted2} text={text}
             tabActive={tabActive} tabInactive={tabInactive} tableRowBorder={tableRowBorder}
@@ -844,59 +946,6 @@ const AdminCheckout = () => {
                           </span>
                         </div>
                         <button onClick={() => handleDeletePinterestTag(tag.id)}
-                          className="p-1.5 rounded-lg hover:bg-red-500/20 text-gray-400 hover:text-red-400 transition-colors">
-                          <X className="h-4 w-4" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </CollapsibleCard>
-
-            {/* Collapsible: Google Pixels */}
-            <CollapsibleCard
-              icon={<Tag className="h-5 w-5 text-blue-500" />}
-              title="Google Pixels"
-              subtitle={`${googlePixels.length} pixel${googlePixels.length !== 1 ? 's' : ''} configurado${googlePixels.length !== 1 ? 's' : ''}`}
-              isOpen={showGoogleSettings}
-              onToggle={() => setShowGoogleSettings(!showGoogleSettings)}
-              card={card} cardHover={cardHover} textMuted2={textMuted2}
-            >
-              <div className="space-y-4">
-                <div className={`rounded-xl p-4 space-y-3 ${darkMode ? 'bg-[#1E293B]/50' : 'bg-gray-50'}`}>
-                  <h3 className={`text-xs font-semibold ${textMuted} uppercase tracking-wide`}>Adicionar Pixel do Google</h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <Input value={newGoogleId} onChange={(e) => setNewGoogleId(e.target.value)}
-                      placeholder="ID do Pixel (ex: AW-123456789)" className={`${inputBg} text-xs h-9 rounded-xl`} />
-                    <Input value={newGoogleConvLabel} onChange={(e) => setNewGoogleConvLabel(e.target.value)}
-                      placeholder="Rótulo de conversão" className={`${inputBg} text-xs h-9 rounded-xl`} />
-                    <Input value={newGoogleLabel} onChange={(e) => setNewGoogleLabel(e.target.value)}
-                      placeholder="Nome (opcional)" className={`${inputBg} text-xs h-9 rounded-xl`} />
-                  </div>
-                  <Button size="sm" onClick={handleAddGooglePixel} className="bg-blue-600 hover:bg-blue-700 rounded-xl h-9 text-xs">
-                    <Plus className="h-3 w-3 mr-1" /> Adicionar Pixel
-                  </Button>
-                  <p className={`text-[10px] ${textMuted2}`}>
-                    Envia somente visitas de página e compras aprovadas.
-                  </p>
-                </div>
-
-                {googlePixels.length === 0 ? (
-                  <p className={`text-xs ${textMuted2} text-center py-3`}>Nenhum pixel do Google configurado ainda</p>
-                ) : (
-                  <div className="space-y-2">
-                    {googlePixels.map((pixel) => (
-                      <div key={pixel.id} className={`rounded-xl p-3 flex items-center justify-between gap-3 ${darkMode ? 'bg-[#1E293B]/50' : 'bg-gray-50'}`}>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className={`text-sm font-mono ${text}`}>{pixel.pixel_id}</span>
-                            {pixel.label && <span className={`text-[10px] ${textMuted2}`}>({pixel.label})</span>}
-                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-green-500/15 text-green-500">Ativo</span>
-                          </div>
-                          <p className={`text-[10px] mt-1 ${textMuted2}`}>Rótulo: {pixel.conversion_label || "não informado"}</p>
-                        </div>
-                        <button onClick={() => handleDeleteGooglePixel(pixel.id)} aria-label="Remover Pixel do Google"
                           className="p-1.5 rounded-lg hover:bg-red-500/20 text-gray-400 hover:text-red-400 transition-colors">
                           <X className="h-4 w-4" />
                         </button>

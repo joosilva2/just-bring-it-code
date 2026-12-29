@@ -72,7 +72,7 @@ const PixPayment = () => {
 
         if (!error && fnData?.status === 'paid') {
           setPaymentStatus('paid');
-          setOrderAmount(prev => prev || fnData.amount);
+          setOrderAmount((prev) => fnData.amount || prev);
           return; // Stop polling
         }
       } catch (e) {
@@ -149,7 +149,7 @@ const PixPayment = () => {
     let cancelled = false;
 
     const sendPurchase = async () => {
-      trackGooglePurchase(orderAmount || total, externalRef, 'BRL');
+      await trackGooglePurchase(orderAmount || total, externalRef, 'BRL');
       await trackCompletePaymentAsync(orderAmount || total, 'BRL', `purchase_${externalRef}`, {
         contentId: 'armario-homeflex',
         contentName: variantNames[color] || 'Armário HomeFlex de Aço Multifuncional',

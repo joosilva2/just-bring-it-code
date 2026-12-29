@@ -10,3 +10,4 @@
 - [x] Update the HomeFlex selling price to R$ 124,70.
 - [x] Complete and activate Mangofy; verify real creation and status without modifying existing orders.
 - [x] Add a persistent shopping cart with variant selection, quantity editing and multi-item checkout.
+- [x] Add a Google Ads checkout admin tab and send approved purchase conversions with the confirmed order value.

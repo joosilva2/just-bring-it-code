@@ -13,7 +13,7 @@ const PrivacyPolicy = () => {
         <h1 className="text-2xl font-bold text-gray-900 mb-6">Política de Privacidade</h1>
         
         <div className="prose prose-sm text-gray-600 space-y-4">
-          <p className="text-sm text-gray-500">Última atualização: Fevereiro de 2025</p>
+          <p className="text-sm text-gray-500">Última atualização: Dezembro de 2026</p>
           
           <section>
             <h2 className="text-lg font-semibold text-gray-800 mt-6 mb-3">1. Informações que Coletamos</h2>
@@ -48,11 +48,25 @@ const PrivacyPolicy = () => {
               <li>Processadores de pagamento para completar transações</li>
               <li>Empresas de logística para entrega de pedidos</li>
               <li>Prestadores de serviços que nos auxiliam na operação do site</li>
+              <li>Plataformas de publicidade e medição, como o Google Ads, para medir campanhas e conversões</li>
             </ul>
+          </section>
+
+          <section>
+            <h2 className="text-lg font-semibold text-gray-800 mt-6 mb-3">4. Publicidade e Medição de Conversões</h2>
+            <p>
+              Utilizamos o Google Ads para medir o desempenho da publicidade. Quando um pagamento é confirmado,
+              podemos enviar o valor da compra, a moeda e o identificador do pedido para contabilizar a conversão
+              e evitar contagem duplicada. Não enviamos dados de pagamento nesse evento.
+            </p>
+            <p>
+              Nas regiões que exigem consentimento para publicidade, o carregamento do Google Ads fica bloqueado.
+              O sinal Global Privacy Control do navegador também é respeitado e impede esse carregamento.
+            </p>
           </section>
           
           <section>
-            <h2 className="text-lg font-semibold text-gray-800 mt-6 mb-3">4. Segurança dos Dados</h2>
+            <h2 className="text-lg font-semibold text-gray-800 mt-6 mb-3">5. Segurança dos Dados</h2>
             <p>
               Implementamos medidas de segurança técnicas e organizacionais para proteger suas informações 
               contra acesso não autorizado, alteração, divulgação ou destruição.
@@ -60,7 +74,7 @@ const PrivacyPolicy = () => {
           </section>
           
           <section>
-            <h2 className="text-lg font-semibold text-gray-800 mt-6 mb-3">5. Seus Direitos</h2>
+            <h2 className="text-lg font-semibold text-gray-800 mt-6 mb-3">6. Seus Direitos</h2>
             <p>
               De acordo com a Lei Geral de Proteção de Dados (LGPD), você tem direito a:
             </p>
@@ -73,7 +87,7 @@ const PrivacyPolicy = () => {
           </section>
           
           <section>
-            <h2 className="text-lg font-semibold text-gray-800 mt-6 mb-3">6. Contato</h2>
+            <h2 className="text-lg font-semibold text-gray-800 mt-6 mb-3">7. Contato</h2>
             <p>
               Para dúvidas sobre esta política ou para exercer seus direitos, entre em contato conosco:
             </p>
